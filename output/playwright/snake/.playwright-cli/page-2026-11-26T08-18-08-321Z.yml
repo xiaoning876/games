@@ -1,0 +1,52 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e9]:
+        - paragraph [ref=e10]: Classic Arcade
+        - heading "贪吃蛇" [level=1] [ref=e11]
+      - generic [ref=e12]:
+        - button "关闭音效" [ref=e13] [cursor=pointer]
+        - button "暂停游戏" [disabled] [ref=e75] [cursor=pointer]
+    - region "贪吃蛇游戏" [ref=e21]:
+      - generic [ref=e23]:
+        - img "贪吃蛇游戏区域" [ref=e24]
+        - generic [ref=e26]:
+          - paragraph [ref=e27]: 游戏结束
+          - heading "撞到了！" [level=2] [ref=e76]
+          - paragraph [ref=e29]: 新纪录！本局获得 10 分。
+          - button "再来一局" [ref=e77] [cursor=pointer]
+      - complementary [ref=e31]:
+        - generic [ref=e32]:
+          - generic [ref=e33]:
+            - generic [ref=e34]: 本局得分
+            - strong [ref=e35]: "10"
+          - generic [ref=e36]:
+            - generic [ref=e37]: 最高分
+            - strong [ref=e38]: "10"
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - generic [ref=e41]: 移动速度
+            - strong [ref=e42]: 1 级
+          - progressbar "移动速度" [ref=e43]
+        - generic [ref=e45]:
+          - paragraph [ref=e46]: 方向控制
+          - generic "触屏方向控制" [ref=e47]:
+            - button "向上" [ref=e48] [cursor=pointer]
+            - button "向左" [ref=e51] [cursor=pointer]
+            - button "向下" [ref=e54] [cursor=pointer]
+            - button "向右" [ref=e57] [cursor=pointer]
+            - generic [aria-hidden] [ref=e60]: SWIPE
+        - paragraph [ref=e61]:
+          - generic [ref=e62]: ↑
+          - generic [ref=e63]: ↓
+          - generic [ref=e64]: ←
+          - generic [ref=e65]: →
+          - text: 或
+          - generic [ref=e66]: WASD
+          - text: 移动
+          - generic [ref=e67]: 空格
+          - text: 开始 / 暂停 ·
+          - generic [ref=e68]: R
+          - text: 重新开始
+  - status: 刷新最高分！
+  - paragraph [ref=e69]: 游戏结束，本局得分 10

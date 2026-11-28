@@ -1,0 +1,3032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5ec">
+  <title>甜甜连连看 · Fruit Link</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #422d3a;
+      --ink-soft: #7e6673;
+      --cream: #fffaf5;
+      --paper: rgba(255, 255, 255, 0.84);
+      --pink: #ff6f91;
+      --pink-deep: #e94e75;
+      --orange: #ff9f5a;
+      --yellow: #ffd25f;
+      --mint: #75d7bf;
+      --purple: #9f86e8;
+      --line: rgba(114, 76, 94, 0.12);
+      --line-strong: rgba(114, 76, 94, 0.2);
+      --shadow-soft: 0 18px 55px rgba(129, 74, 96, 0.12);
+      --shadow-card: 0 22px 70px rgba(105, 66, 83, 0.13);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      min-height: 100%;
+      background: #fff7ef;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(255, 165, 197, 0.38), transparent 31rem),
+        radial-gradient(circle at 92% 16%, rgba(255, 211, 112, 0.34), transparent 28rem),
+        radial-gradient(circle at 82% 90%, rgba(117, 215, 191, 0.28), transparent 28rem),
+        linear-gradient(145deg, #fffaf3 0%, #fff2f5 46%, #fff8e8 100%);
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: -1;
+      width: 260px;
+      height: 260px;
+      content: "";
+      pointer-events: none;
+      border-radius: 46% 54% 68% 32% / 41% 52% 48% 59%;
+      filter: blur(1px);
+    }
+
+    body::before {
+      top: -140px;
+      right: 14%;
+      border: 1px solid rgba(255, 111, 145, 0.14);
+      transform: rotate(18deg);
+    }
+
+    body::after {
+      bottom: -160px;
+      left: 8%;
+      border: 1px solid rgba(117, 215, 191, 0.16);
+      transform: rotate(-22deg);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(233, 78, 117, 0.3);
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 24px 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      font-size: 25px;
+      border: 1px solid rgba(255, 111, 145, 0.18);
+      border-radius: 15px;
+      background: linear-gradient(145deg, #fff, #ffe7ef);
+      box-shadow: 0 10px 30px rgba(232, 82, 119, 0.14), inset 0 1px 0 #fff;
+      transform: rotate(-4deg);
+    }
+
+    .brand-copy {
+      text-align: left;
+    }
+
+    .brand-kicker {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--pink-deep);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 29px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .top-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.54);
+      box-shadow: 0 8px 25px rgba(122, 76, 93, 0.07);
+      backdrop-filter: blur(12px);
+    }
+
+    .top-note::before {
+      width: 7px;
+      height: 7px;
+      content: "";
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 0 4px rgba(117, 215, 191, 0.14);
+    }
+
+    .home-screen {
+      animation: screen-in 420ms ease both;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr);
+      gap: 24px;
+      overflow: hidden;
+      padding: clamp(26px, 5vw, 54px);
+      border: 1px solid rgba(255, 255, 255, 0.84);
+      border-radius: var(--radius-xl);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 245, 235, 0.78)),
+        radial-gradient(circle at 90% 0%, rgba(255, 191, 106, 0.32), transparent 45%);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -54px;
+      bottom: -92px;
+      width: 280px;
+      height: 280px;
+      content: "";
+      pointer-events: none;
+      border-radius: 48% 52% 64% 36% / 43% 40% 60% 57%;
+      background: linear-gradient(145deg, rgba(255, 181, 204, 0.26), rgba(255, 219, 121, 0.15));
+      transform: rotate(24deg);
+    }
+
+    .hero-copy,
+    .hero-orbit {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 18px;
+      padding: 7px 11px;
+      color: var(--pink-deep);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      border-radius: 999px;
+      background: #ffe8ef;
+    }
+
+    .hero-badge span {
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .hero h2 {
+      max-width: 620px;
+      margin: 0;
+      font-size: clamp(37px, 6.3vw, 72px);
+      font-weight: 950;
+      letter-spacing: -0.07em;
+      line-height: 1.03;
+    }
+
+    .hero h2 em {
+      display: block;
+      color: var(--pink);
+      font-style: normal;
+      white-space: nowrap;
+    }
+
+    .hero-lead {
+      max-width: 530px;
+      margin: 19px 0 0;
+      color: var(--ink-soft);
+      font-size: clamp(14px, 2vw, 17px);
+      line-height: 1.8;
+    }
+
+    .rule-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 24px;
+    }
+
+    .rule-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .rule-pill strong {
+      color: var(--ink);
+    }
+
+    .hero-orbit {
+      display: grid;
+      place-items: center;
+      min-height: 260px;
+    }
+
+    .fruit-cluster {
+      position: relative;
+      width: min(280px, 100%);
+      aspect-ratio: 1;
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .fruit-cluster::before {
+      position: absolute;
+      inset: 10%;
+      content: "";
+      border: 1px dashed rgba(233, 78, 117, 0.2);
+      border-radius: 50%;
+      transform: rotate(12deg);
+    }
+
+    .hero-fruit {
+      position: absolute;
+      display: grid;
+      width: 72px;
+      height: 72px;
+      place-items: center;
+      font-size: 38px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 23px;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 16px 36px rgba(130, 75, 96, 0.14), inset 0 1px 0 #fff;
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-fruit:nth-child(1) {
+      top: 2%;
+      left: 28%;
+      transform: rotate(-7deg);
+    }
+
+    .hero-fruit:nth-child(2) {
+      top: 30%;
+      right: 0;
+      transform: rotate(8deg);
+    }
+
+    .hero-fruit:nth-child(3) {
+      right: 20%;
+      bottom: 2%;
+      transform: rotate(-3deg);
+    }
+
+    .hero-fruit:nth-child(4) {
+      bottom: 20%;
+      left: 0;
+      transform: rotate(6deg);
+    }
+
+    .hero-fruit:nth-child(5) {
+      top: 46%;
+      left: 41%;
+      width: 82px;
+      height: 82px;
+      font-size: 44px;
+      transform: rotate(-2deg);
+    }
+
+    .difficulty-section {
+      margin-top: 22px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 4px 13px;
+    }
+
+    .section-heading h3 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 27px);
+      letter-spacing: -0.04em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .difficulty-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .difficulty-card {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      min-height: 250px;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.7);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(15px);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .difficulty-card:hover {
+      box-shadow: 0 24px 60px rgba(105, 66, 83, 0.17);
+      transform: translateY(-3px);
+    }
+
+    .difficulty-card::before {
+      position: absolute;
+      top: -62px;
+      right: -54px;
+      width: 170px;
+      height: 170px;
+      content: "";
+      pointer-events: none;
+      border-radius: 50%;
+      background: var(--card-soft);
+    }
+
+    .difficulty-card[data-difficulty="easy"] {
+      --card-accent: #57bfa6;
+      --card-soft: rgba(117, 215, 191, 0.23);
+    }
+
+    .difficulty-card[data-difficulty="normal"] {
+      --card-accent: #f29438;
+      --card-soft: rgba(255, 193, 91, 0.26);
+    }
+
+    .difficulty-card[data-difficulty="hard"] {
+      --card-accent: #e6537c;
+      --card-soft: rgba(255, 124, 158, 0.22);
+    }
+
+    .difficulty-top {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .difficulty-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      font-size: 23px;
+      border-radius: 15px;
+      background: var(--card-soft);
+    }
+
+    .difficulty-number {
+      color: var(--card-accent);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .difficulty-card h4 {
+      margin: 18px 0 5px;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .difficulty-card > p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 20px;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .progress-meta strong {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      overflow: hidden;
+      height: 7px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: rgba(89, 57, 72, 0.08);
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--card-accent);
+      transition: width 350ms ease;
+    }
+
+    .difficulty-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 18px;
+    }
+
+    .difficulty-primary,
+    .difficulty-restart,
+    .primary-button,
+    .secondary-button,
+    .assist-button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, color 150ms ease;
+    }
+
+    .difficulty-primary {
+      min-width: 0;
+      flex: 1;
+      min-height: 44px;
+      padding: 0 14px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      border-radius: 13px;
+      background: var(--card-accent);
+      box-shadow: 0 10px 22px color-mix(in srgb, var(--card-accent) 30%, transparent);
+    }
+
+    .difficulty-primary:hover,
+    .primary-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .difficulty-restart {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      padding: 0;
+      place-items: center;
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .difficulty-restart:hover:not(:disabled) {
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .difficulty-restart:disabled {
+      cursor: not-allowed;
+      opacity: 0.38;
+    }
+
+    .difficulty-restart svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .game-screen {
+      animation: screen-in 320ms ease both;
+    }
+
+    .game-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+
+    .toolbar-button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 13px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.64);
+      box-shadow: 0 8px 20px rgba(116, 72, 89, 0.06);
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    .toolbar-button:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .toolbar-button:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .toolbar-button svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .level-chip {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.64);
+      box-shadow: 0 8px 20px rgba(116, 72, 89, 0.06);
+      backdrop-filter: blur(10px);
+    }
+
+    .level-chip span {
+      color: var(--pink-deep);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .level-chip strong {
+      font-size: 13px;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 286px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .board-card,
+    .side-card {
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+    }
+
+    .board-card {
+      min-width: 0;
+      padding: clamp(11px, 2vw, 18px);
+      border-radius: var(--radius-xl);
+    }
+
+    .board-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 30px;
+      padding: 0 4px 10px;
+    }
+
+    .board-title {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .combo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 27px;
+      padding: 0 10px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--orange), var(--pink));
+      box-shadow: 0 8px 18px rgba(244, 111, 113, 0.2);
+      opacity: 0;
+      transform: translateY(5px) scale(0.94);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .combo-badge.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .board-stage {
+      position: relative;
+      width: 100%;
+      padding: clamp(4px, 0.8vw, 7px);
+      border: 1px solid rgba(128, 82, 101, 0.1);
+      border-radius: 21px;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.18)),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.18) 0 10px, transparent 10px 20px),
+        #fff0ed;
+      box-shadow: inset 0 0 35px rgba(250, 178, 190, 0.1);
+      isolation: isolate;
+    }
+
+    .board-stage::after {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      content: "";
+      pointer-events: none;
+      border-radius: inherit;
+      box-shadow: inset 0 0 35px rgba(117, 70, 87, 0.06);
+    }
+
+    .board-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: 100%;
+      aspect-ratio: var(--cols) / var(--rows);
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      gap: clamp(2px, 0.55vw, 5px);
+    }
+
+    .board-tile {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      place-items: center;
+      font-size: clamp(14px, 3.1vw, 29px);
+      line-height: 1;
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      border-radius: clamp(5px, 0.8vw, 10px);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(255, 243, 238, 0.9));
+      box-shadow:
+        0 3px 8px rgba(127, 72, 91, 0.11),
+        inset 0 1px 0 #fff;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition:
+        transform 130ms ease,
+        box-shadow 130ms ease,
+        border-color 130ms ease,
+        opacity 160ms ease;
+    }
+
+    .board-tile::before {
+      position: absolute;
+      top: 9%;
+      left: 13%;
+      width: 37%;
+      height: 17%;
+      content: "";
+      pointer-events: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      transform: rotate(-24deg);
+    }
+
+    .board-tile:hover:not(.is-empty) {
+      z-index: 1;
+      box-shadow:
+        0 7px 15px rgba(127, 72, 91, 0.16),
+        inset 0 1px 0 #fff;
+      transform: translateY(-2px);
+    }
+
+    .board-tile.is-selected {
+      z-index: 3;
+      border-color: rgba(255, 111, 145, 0.74);
+      box-shadow:
+        0 0 0 3px rgba(255, 111, 145, 0.2),
+        0 8px 20px rgba(233, 78, 117, 0.18),
+        inset 0 1px 0 #fff;
+      transform: scale(0.93) rotate(-1deg);
+    }
+
+    .board-tile.is-hint {
+      z-index: 3;
+      border-color: rgba(255, 167, 52, 0.8);
+      animation: hint-pulse 700ms ease-in-out infinite alternate;
+    }
+
+    .board-tile.is-invalid {
+      border-color: rgba(222, 65, 82, 0.65);
+      animation: tile-shake 280ms ease;
+    }
+
+    .board-tile.is-matched {
+      z-index: 4;
+      pointer-events: none;
+      animation: tile-pop 360ms ease forwards;
+    }
+
+    .board-tile.is-empty {
+      pointer-events: none;
+      opacity: 0.25;
+      border-color: rgba(153, 111, 126, 0.08);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+
+    .board-tile.is-empty::before {
+      display: none;
+    }
+
+    .fruit-symbol {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 1px rgba(84, 44, 58, 0.08));
+    }
+
+    .path-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      overflow: visible;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 130ms ease;
+    }
+
+    .path-layer.is-visible {
+      opacity: 1;
+    }
+
+    .path-glow {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.95);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 13;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .path-line {
+      fill: none;
+      stroke: var(--pink);
+      stroke-dasharray: 9 7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 4;
+      vector-effect: non-scaling-stroke;
+      filter: drop-shadow(0 0 5px rgba(255, 111, 145, 0.55));
+      animation: path-flow 480ms linear infinite;
+    }
+
+    .path-layer.is-hint .path-line {
+      stroke: #f2a21f;
+      filter: drop-shadow(0 0 6px rgba(255, 196, 54, 0.58));
+    }
+
+    .board-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 28px;
+      padding: 10px 4px 0;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .board-footer span:last-child {
+      color: var(--pink-deep);
+    }
+
+    .side-card {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 13px;
+      border-radius: var(--radius-xl);
+    }
+
+    .timer-card {
+      padding: 17px;
+      color: #fff;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.2), transparent 40%),
+        linear-gradient(145deg, #ff8c83, #f05682);
+      box-shadow: 0 14px 30px rgba(235, 87, 120, 0.24);
+    }
+
+    .timer-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .timer-label strong {
+      color: #fff;
+      letter-spacing: 0;
+    }
+
+    .timer-value {
+      display: block;
+      font-size: clamp(38px, 5vw, 48px);
+      font-variant-numeric: tabular-nums;
+      font-weight: 950;
+      letter-spacing: -0.055em;
+      line-height: 1;
+    }
+
+    .timer-track {
+      overflow: hidden;
+      height: 7px;
+      margin-top: 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .timer-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: #fff3a9;
+      box-shadow: 0 0 12px rgba(255, 246, 160, 0.5);
+      transition: width 120ms linear;
+    }
+
+    .timer-card.is-danger {
+      animation: timer-danger 850ms ease-in-out infinite alternate;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .stat-card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .stat-card span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink-soft);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .stat-card strong {
+      display: block;
+      overflow: hidden;
+      font-size: clamp(21px, 3vw, 27px);
+      font-variant-numeric: tabular-nums;
+      font-weight: 950;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      text-overflow: ellipsis;
+    }
+
+    .stat-card.is-accent strong {
+      color: var(--pink-deep);
+    }
+
+    .stat-card:last-child {
+      display: flex;
+      grid-column: 1 / -1;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stat-card:last-child span {
+      margin: 0;
+    }
+
+    .side-title {
+      margin: 4px 4px 1px;
+      color: var(--ink-soft);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+    }
+
+    .assist-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .assist-button {
+      display: flex;
+      width: 100%;
+      min-height: 49px;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      color: var(--ink);
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .assist-button:hover:not(:disabled) {
+      border-color: rgba(255, 111, 145, 0.24);
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    .assist-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .assist-icon {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      place-items: center;
+      font-size: 16px;
+      border-radius: 10px;
+      background: #fff2d7;
+    }
+
+    .assist-button[data-action="shuffle"] .assist-icon {
+      background: #e8f8f3;
+    }
+
+    .assist-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .assist-copy strong,
+    .assist-copy small {
+      display: block;
+    }
+
+    .assist-copy strong {
+      font-size: 12px;
+    }
+
+    .assist-copy small {
+      margin-top: 2px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .assist-count {
+      display: grid;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      place-items: center;
+      color: var(--pink-deep);
+      font-size: 11px;
+      font-weight: 900;
+      border-radius: 999px;
+      background: #ffe8ef;
+    }
+
+    .side-tip {
+      margin: auto 3px 2px;
+      padding-top: 5px;
+      color: var(--ink-soft);
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      overflow-y: auto;
+      padding: 22px;
+      place-items: center;
+      background: rgba(76, 47, 62, 0.3);
+      backdrop-filter: blur(7px);
+      transition: opacity 180ms ease, visibility 180ms ease;
+    }
+
+    .modal-backdrop.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .modal-card {
+      width: min(430px, 100%);
+      padding: clamp(25px, 5vw, 36px);
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 214, 127, 0.24), transparent 38%),
+        rgba(255, 253, 249, 0.97);
+      box-shadow: 0 28px 90px rgba(78, 48, 62, 0.24);
+      animation: modal-in 220ms ease both;
+    }
+
+    .modal-emoji {
+      display: grid;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 17px;
+      place-items: center;
+      font-size: 34px;
+      border-radius: 21px;
+      background: linear-gradient(145deg, #fff, #ffe4ec);
+      box-shadow: 0 12px 28px rgba(139, 76, 100, 0.12);
+      transform: rotate(-4deg);
+    }
+
+    .modal-badge {
+      margin: 0 0 7px;
+      color: var(--pink-deep);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+    }
+
+    .modal-card h2 {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 38px);
+      font-weight: 950;
+      letter-spacing: -0.055em;
+      line-height: 1.12;
+    }
+
+    .modal-description {
+      margin: 12px auto 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 21px 0 3px;
+    }
+
+    .modal-stat {
+      min-width: 0;
+      padding: 12px 6px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .modal-stat span {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .modal-stat strong {
+      display: block;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 950;
+      text-overflow: ellipsis;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 22px;
+    }
+
+    .primary-button,
+    .secondary-button {
+      min-height: 48px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 900;
+      border-radius: 14px;
+    }
+
+    .primary-button {
+      color: #fff;
+      background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+      box-shadow: 0 12px 25px rgba(233, 78, 117, 0.23), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .secondary-button {
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .secondary-button:hover {
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 50;
+      max-width: calc(100% - 32px);
+      padding: 11px 17px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      pointer-events: none;
+      border-radius: 999px;
+      background: rgba(66, 45, 58, 0.92);
+      box-shadow: 0 12px 32px rgba(67, 40, 53, 0.25);
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .sr-only {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      white-space: nowrap;
+      border: 0;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .score-bump {
+      animation: score-bump 230ms ease;
+    }
+
+    @keyframes screen-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modal-in {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes float {
+      0%,
+      100% {
+        transform: translateY(0) rotate(-1deg);
+      }
+      50% {
+        transform: translateY(-9px) rotate(1deg);
+      }
+    }
+
+    @keyframes hint-pulse {
+      from {
+        box-shadow: 0 0 0 2px rgba(255, 178, 48, 0.14), 0 7px 16px rgba(137, 78, 97, 0.12);
+        transform: translateY(0);
+      }
+      to {
+        box-shadow: 0 0 0 5px rgba(255, 178, 48, 0.23), 0 9px 21px rgba(137, 78, 97, 0.17);
+        transform: translateY(-2px);
+      }
+    }
+
+    @keyframes tile-shake {
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+      25% {
+        transform: translateX(-3px) rotate(-2deg);
+      }
+      50% {
+        transform: translateX(3px) rotate(2deg);
+      }
+      75% {
+        transform: translateX(-2px);
+      }
+    }
+
+    @keyframes tile-pop {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      45% {
+        opacity: 1;
+        transform: scale(1.1) rotate(4deg);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.2) rotate(-8deg);
+      }
+    }
+
+    @keyframes path-flow {
+      to {
+        stroke-dashoffset: -32;
+      }
+    }
+
+    @keyframes timer-danger {
+      from {
+        box-shadow: 0 14px 30px rgba(235, 87, 120, 0.24);
+      }
+      to {
+        box-shadow: 0 14px 38px rgba(235, 58, 91, 0.45);
+      }
+    }
+
+    @keyframes score-bump {
+      50% {
+        color: var(--pink-deep);
+        transform: scale(1.14) rotate(-2deg);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-orbit {
+        display: none;
+      }
+
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+
+      .timer-card {
+        grid-column: 1;
+      }
+
+      .stats-grid {
+        grid-column: 2;
+      }
+
+      .side-title,
+      .assist-list,
+      .side-tip {
+        grid-column: 1 / -1;
+      }
+
+      .assist-list {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .side-tip {
+        margin-top: -2px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app {
+        width: min(640px, calc(100% - 24px));
+        padding-top: 16px;
+      }
+
+      .topbar {
+        margin-bottom: 16px;
+      }
+
+      .top-note {
+        display: none;
+      }
+
+      .hero {
+        padding: 27px 22px;
+        border-radius: 25px;
+      }
+
+      .hero h2 {
+        font-size: clamp(38px, 12vw, 58px);
+      }
+
+      .hero-lead {
+        margin-top: 14px;
+      }
+
+      .rule-row {
+        margin-top: 18px;
+      }
+
+      .difficulty-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .difficulty-card {
+        min-height: 214px;
+      }
+
+      .section-heading p {
+        display: none;
+      }
+
+      .game-toolbar {
+        margin-bottom: 10px;
+      }
+
+      .toolbar-button span {
+        display: none;
+      }
+
+      .toolbar-button {
+        width: 40px;
+        padding: 0;
+      }
+
+      .board-card {
+        padding: 9px;
+        border-radius: 24px;
+      }
+
+      .board-stage {
+        border-radius: 17px;
+      }
+
+      .side-card {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        border-radius: 24px;
+      }
+
+      .timer-card,
+      .stats-grid,
+      .side-title,
+      .assist-list,
+      .side-tip {
+        grid-column: 1;
+      }
+
+      .timer-card {
+        display: block;
+        padding: 14px 16px;
+      }
+
+      .timer-label {
+        margin: 0 0 3px;
+      }
+
+      .timer-value {
+        font-size: 32px;
+      }
+
+      .timer-track {
+        width: auto;
+        margin-top: 10px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+
+      .stat-card {
+        padding: 12px 10px;
+      }
+
+      .stat-card strong {
+        font-size: 22px;
+      }
+
+      .stat-card:last-child {
+        display: block;
+        grid-column: auto;
+      }
+
+      .stat-card:last-child span {
+        margin-bottom: 6px;
+      }
+
+      .assist-list {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .side-tip {
+        display: none;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+      }
+
+      .brand-name {
+        font-size: 22px;
+      }
+
+      .hero {
+        padding: 24px 18px;
+      }
+
+      .hero-badge {
+        margin-bottom: 13px;
+      }
+
+      .rule-pill {
+        padding: 8px 10px;
+        font-size: 10px;
+      }
+
+      .difficulty-card {
+        padding: 19px;
+      }
+
+      .board-tile {
+        font-size: clamp(12px, 4.2vw, 19px);
+        border-radius: 5px;
+      }
+
+      .board-topline {
+        padding-bottom: 7px;
+      }
+
+      .level-chip span {
+        display: none;
+      }
+
+      .section-heading h3 {
+        font-size: 21px;
+      }
+
+      .modal-backdrop {
+        padding: 14px;
+      }
+
+      .modal-card {
+        border-radius: 24px;
+      }
+
+      .modal-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <button class="brand" id="brandButton" type="button" aria-label="返回难度选择">
+        <span class="brand-mark" aria-hidden="true">🍓</span>
+        <span class="brand-copy">
+          <span class="brand-kicker">Fruit Link</span>
+          <span class="brand-name">甜甜连连看</span>
+        </span>
+      </button>
+      <span class="top-note">3 种难度 · 每档 10 关 · 自动保存进度</span>
+    </header>
+
+    <section class="home-screen" id="homeScreen" aria-labelledby="homeTitle">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="hero-badge"><span>🍬</span> 轻松连线 · 甜蜜消除</span>
+          <h2 id="homeTitle">把相同水果，<em>连起来。</em></h2>
+          <p class="hero-lead">
+            找到两个相同水果，用不超过两个转弯的路线连接它们。
+            在倒计时结束前清空棋盘，解锁下一关。
+          </p>
+          <div class="rule-row" aria-label="游戏规则">
+            <span class="rule-pill"><strong>2</strong> 个转弯以内</span>
+            <span class="rule-pill"><strong>3</strong> 秒内连续消除触发连击</span>
+            <span class="rule-pill"><strong>2</strong> 次提示 · <strong>1</strong> 次重排</span>
+          </div>
+        </div>
+        <div class="hero-orbit" aria-hidden="true">
+          <div class="fruit-cluster">
+            <span class="hero-fruit">🍓</span>
+            <span class="hero-fruit">🍋</span>
+            <span class="hero-fruit">🍇</span>
+            <span class="hero-fruit">🥝</span>
+            <span class="hero-fruit">🍊</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="difficulty-section">
+        <div class="section-heading">
+          <h3>选择你的挑战</h3>
+          <p>进度会自动保存在当前浏览器</p>
+        </div>
+        <div class="difficulty-grid">
+          <article class="difficulty-card" data-difficulty="easy">
+            <div class="difficulty-top">
+              <span class="difficulty-icon" aria-hidden="true">🌱</span>
+              <span class="difficulty-number">01 · EASY</span>
+            </div>
+            <h4>轻松热身</h4>
+            <p>8 × 6 棋盘，水果更多、时间更宽裕。</p>
+            <div class="progress-meta">
+              <span>通关进度</span>
+              <strong data-progress-text="easy">0 / 10</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" data-progress-fill="easy"></div>
+            </div>
+            <div class="difficulty-actions">
+              <button class="difficulty-primary" type="button" data-continue-difficulty="easy">开始挑战</button>
+              <button class="difficulty-restart" type="button" data-restart-difficulty="easy" aria-label="从简单难度第 1 关开始" title="从第 1 关开始">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                  <path d="M3 3v5h5"/>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="difficulty-card" data-difficulty="normal">
+            <div class="difficulty-top">
+              <span class="difficulty-icon" aria-hidden="true">☀️</span>
+              <span class="difficulty-number">02 · NORMAL</span>
+            </div>
+            <h4>标准挑战</h4>
+            <p>10 × 8 棋盘，节奏更紧凑，考验观察力。</p>
+            <div class="progress-meta">
+              <span>通关进度</span>
+              <strong data-progress-text="normal">0 / 10</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" data-progress-fill="normal"></div>
+            </div>
+            <div class="difficulty-actions">
+              <button class="difficulty-primary" type="button" data-continue-difficulty="normal">开始挑战</button>
+              <button class="difficulty-restart" type="button" data-restart-difficulty="normal" aria-label="从标准难度第 1 关开始" title="从第 1 关开始">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                  <path d="M3 3v5h5"/>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="difficulty-card" data-difficulty="hard">
+            <div class="difficulty-top">
+              <span class="difficulty-icon" aria-hidden="true">🔥</span>
+              <span class="difficulty-number">03 · HARD</span>
+            </div>
+            <h4>甜心高手</h4>
+            <p>12 × 10 棋盘，水果丰富，时间压力拉满。</p>
+            <div class="progress-meta">
+              <span>通关进度</span>
+              <strong data-progress-text="hard">0 / 10</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" data-progress-fill="hard"></div>
+            </div>
+            <div class="difficulty-actions">
+              <button class="difficulty-primary" type="button" data-continue-difficulty="hard">开始挑战</button>
+              <button class="difficulty-restart" type="button" data-restart-difficulty="hard" aria-label="从困难难度第 1 关开始" title="从第 1 关开始">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                  <path d="M3 3v5h5"/>
+                </svg>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-screen" id="gameScreen" aria-label="连连看游戏" hidden>
+      <div class="game-toolbar">
+        <button class="toolbar-button" id="backButton" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span>难度选择</span>
+        </button>
+        <div class="level-chip">
+          <span id="gameDifficulty">简单</span>
+          <strong id="gameLevel">第 1 关</strong>
+        </div>
+        <button class="toolbar-button" id="pauseButton" type="button" aria-label="暂停游戏" title="暂停游戏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M9 5v14M15 5v14"/>
+          </svg>
+          <span>暂停</span>
+        </button>
+      </div>
+
+      <div class="game-layout">
+        <div class="board-card">
+          <div class="board-topline">
+            <p class="board-title" id="boardTitle">找到相同水果，点击连接</p>
+            <span class="combo-badge" id="comboBadge">连击 ×2 · +25</span>
+          </div>
+          <div class="board-stage" id="boardStage">
+            <div class="board-grid" id="boardGrid" role="grid" aria-label="连连看棋盘"></div>
+            <svg class="path-layer" id="pathLayer" aria-hidden="true">
+              <polyline class="path-glow" id="pathGlow"></polyline>
+              <polyline class="path-line" id="pathLine"></polyline>
+            </svg>
+          </div>
+          <div class="board-footer">
+            <span id="boardMessage">选择两个相同水果</span>
+            <span id="pairsLeftText">还剩 24 对</span>
+          </div>
+        </div>
+
+        <aside class="side-card" aria-label="游戏状态">
+          <div class="timer-card" id="timerCard">
+            <div class="timer-label">
+              <span>剩余时间</span>
+              <strong id="timerHint">慢慢来</strong>
+            </div>
+            <strong class="timer-value" id="timerValue">01:55</strong>
+            <div class="timer-track" role="progressbar" aria-label="剩余时间" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="timer-fill" id="timerFill"></div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card is-accent">
+              <span>本关得分</span>
+              <strong id="scoreValue">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>剩余对数</span>
+              <strong id="pairsValue">24</strong>
+            </div>
+            <div class="stat-card">
+              <span>当前连击</span>
+              <strong id="comboValue">0</strong>
+            </div>
+          </div>
+
+          <p class="side-title">甜点工具箱</p>
+          <div class="assist-list">
+            <button class="assist-button" type="button" data-action="hint">
+              <span class="assist-icon" aria-hidden="true">💡</span>
+              <span class="assist-copy">
+                <strong>提示一组</strong>
+                <small>扣除 20 分</small>
+              </span>
+              <span class="assist-count" id="hintCount">2</span>
+            </button>
+            <button class="assist-button" type="button" data-action="shuffle">
+              <span class="assist-icon" aria-hidden="true">🔀</span>
+              <span class="assist-copy">
+                <strong>重新排列</strong>
+                <small>扣除 30 分</small>
+              </span>
+              <span class="assist-count" id="shuffleCount">1</span>
+            </button>
+          </div>
+          <p class="side-tip">路线可以绕到棋盘外沿，但最多只能转两个弯。3 秒内连续消除可提高连击分数。</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop is-hidden" id="modalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
+      <div class="modal-emoji" id="modalEmoji" aria-hidden="true">🍓</div>
+      <p class="modal-badge" id="modalBadge">准备开始</p>
+      <h2 id="modalTitle">第 1 关</h2>
+      <p class="modal-description" id="modalDescription">找出所有相同水果，在时间结束前清空棋盘。</p>
+      <div class="modal-stats" id="modalStats" hidden>
+        <div class="modal-stat">
+          <span>本关得分</span>
+          <strong id="modalScore">0</strong>
+        </div>
+        <div class="modal-stat">
+          <span>时间奖励</span>
+          <strong id="modalTimeBonus">0</strong>
+        </div>
+        <div class="modal-stat">
+          <span>最佳记录</span>
+          <strong id="modalBest">0</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-button" id="modalSecondary" type="button">返回难度</button>
+        <button class="primary-button" id="modalPrimary" type="button">开始挑战</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="sr-only" id="liveStatus" aria-live="polite">请选择游戏难度</p>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const LEVEL_COUNT = 10;
+      const MAX_HINTS = 2;
+      const MAX_SHUFFLES = 1;
+      const COMBO_WINDOW = 3000;
+      const PROGRESS_KEY = "linkGameProgressV1";
+
+      const FRUITS = [
+        { icon: "🍓", name: "草莓" },
+        { icon: "🍋", name: "柠檬" },
+        { icon: "🍇", name: "葡萄" },
+        { icon: "🍊", name: "橘子" },
+        { icon: "🍎", name: "苹果" },
+        { icon: "🍒", name: "樱桃" },
+        { icon: "🥝", name: "猕猴桃" },
+        { icon: "🍍", name: "菠萝" },
+        { icon: "🍑", name: "桃子" },
+        { icon: "🍐", name: "梨" },
+        { icon: "🍉", name: "西瓜" },
+        { icon: "🥭", name: "芒果" }
+      ];
+
+      const DIFFICULTIES = {
+        easy: {
+          name: "简单",
+          emoji: "🌱",
+          cols: 8,
+          rows: 6,
+          laterRows: 8,
+          fruitCount: 8,
+          baseSeconds: 115,
+          stepSeconds: 4
+        },
+        normal: {
+          name: "标准",
+          emoji: "☀️",
+          cols: 10,
+          rows: 8,
+          laterRows: 10,
+          fruitCount: 10,
+          baseSeconds: 145,
+          stepSeconds: 5
+        },
+        hard: {
+          name: "困难",
+          emoji: "🔥",
+          cols: 12,
+          rows: 10,
+          laterRows: 12,
+          fruitCount: 12,
+          baseSeconds: 180,
+          stepSeconds: 6
+        }
+      };
+
+      const DIRECTIONS = [
+        { row: -1, col: 0 },
+        { row: 1, col: 0 },
+        { row: 0, col: -1 },
+        { row: 0, col: 1 }
+      ];
+
+      const elements = {
+        homeScreen: document.getElementById("homeScreen"),
+        gameScreen: document.getElementById("gameScreen"),
+        brandButton: document.getElementById("brandButton"),
+        backButton: document.getElementById("backButton"),
+        pauseButton: document.getElementById("pauseButton"),
+        difficultyGrid: document.querySelector(".difficulty-grid"),
+        gameDifficulty: document.getElementById("gameDifficulty"),
+        gameLevel: document.getElementById("gameLevel"),
+        boardTitle: document.getElementById("boardTitle"),
+        boardStage: document.getElementById("boardStage"),
+        boardGrid: document.getElementById("boardGrid"),
+        pathLayer: document.getElementById("pathLayer"),
+        pathGlow: document.getElementById("pathGlow"),
+        pathLine: document.getElementById("pathLine"),
+        boardMessage: document.getElementById("boardMessage"),
+        pairsLeftText: document.getElementById("pairsLeftText"),
+        timerCard: document.getElementById("timerCard"),
+        timerHint: document.getElementById("timerHint"),
+        timerValue: document.getElementById("timerValue"),
+        timerFill: document.getElementById("timerFill"),
+        timerTrack: document.querySelector(".timer-track"),
+        scoreValue: document.getElementById("scoreValue"),
+        pairsValue: document.getElementById("pairsValue"),
+        comboValue: document.getElementById("comboValue"),
+        comboBadge: document.getElementById("comboBadge"),
+        hintButton: document.querySelector('[data-action="hint"]'),
+        shuffleButton: document.querySelector('[data-action="shuffle"]'),
+        hintCount: document.getElementById("hintCount"),
+        shuffleCount: document.getElementById("shuffleCount"),
+        modalBackdrop: document.getElementById("modalBackdrop"),
+        modalEmoji: document.getElementById("modalEmoji"),
+        modalBadge: document.getElementById("modalBadge"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalDescription: document.getElementById("modalDescription"),
+        modalStats: document.getElementById("modalStats"),
+        modalScore: document.getElementById("modalScore"),
+        modalTimeBonus: document.getElementById("modalTimeBonus"),
+        modalBest: document.getElementById("modalBest"),
+        modalPrimary: document.getElementById("modalPrimary"),
+        modalSecondary: document.getElementById("modalSecondary"),
+        toast: document.getElementById("toast"),
+        liveStatus: document.getElementById("liveStatus")
+      };
+
+      const state = {
+        screen: "home",
+        status: "home",
+        difficulty: null,
+        level: 1,
+        rows: 0,
+        cols: 0,
+        board: [],
+        remaining: 0,
+        score: 0,
+        combo: 0,
+        lastMatchAt: 0,
+        comboExpiresAt: 0,
+        hints: MAX_HINTS,
+        shuffles: MAX_SHUFFLES,
+        selected: null,
+        inputLocked: false,
+        remainingMs: 0,
+        levelTotalMs: 0,
+        deadline: 0,
+        levelStartScore: 0
+      };
+
+      let progress = loadProgress();
+      let tileElements = new Map();
+      let toastTimer = 0;
+      let pathTimer = 0;
+      let hintTimer = 0;
+      let lastTimerPaint = 0;
+      let previousModalFocus = null;
+      let modalPrimaryHandler = null;
+      let modalSecondaryHandler = null;
+
+      function createEmptyProgress() {
+        const difficulties = {};
+        Object.keys(DIFFICULTIES).forEach((key) => {
+          difficulties[key] = {
+            unlockedLevel: 1,
+            bestScores: Array(LEVEL_COUNT).fill(0),
+            completed: false
+          };
+        });
+        return { version: 1, difficulties };
+      }
+
+      function clampNumber(value, minimum, maximum, fallback) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return fallback;
+        return Math.min(maximum, Math.max(minimum, Math.round(number)));
+      }
+
+      function loadProgress() {
+        const safe = createEmptyProgress();
+        try {
+          const raw = localStorage.getItem(PROGRESS_KEY);
+          if (!raw) return safe;
+          const parsed = JSON.parse(raw);
+          if (!parsed || parsed.version !== 1 || !parsed.difficulties) return safe;
+
+          Object.keys(DIFFICULTIES).forEach((key) => {
+            const saved = parsed.difficulties[key];
+            if (!saved || typeof saved !== "object") return;
+            const bestScores = Array.from({ length: LEVEL_COUNT }, (_, index) => {
+              const score = saved.bestScores && saved.bestScores[index];
+              return clampNumber(score, 0, 9999999, 0);
+            });
+            safe.difficulties[key] = {
+              unlockedLevel: clampNumber(saved.unlockedLevel, 1, LEVEL_COUNT, 1),
+              bestScores,
+              completed: saved.completed === true
+            };
+          });
+        } catch {
+          return safe;
+        }
+        return safe;
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+        } catch {
+          // The game remains fully playable if storage is unavailable.
+        }
+      }
+
+      function formatTime(milliseconds) {
+        const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      }
+
+      function formatScore(value) {
+        return Math.max(0, Math.round(value)).toLocaleString("zh-CN");
+      }
+
+      function showToast(message) {
+        elements.toast.textContent = message;
+        elements.toast.classList.add("is-visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          elements.toast.classList.remove("is-visible");
+        }, 1900);
+      }
+
+      function setBoardMessage(message) {
+        elements.boardMessage.textContent = message;
+      }
+
+      function renderHome() {
+        state.screen = "home";
+        state.status = "home";
+        elements.homeScreen.hidden = false;
+        elements.gameScreen.hidden = true;
+        closeModal();
+        hidePath();
+        clearSelection();
+
+        Object.keys(DIFFICULTIES).forEach((key) => {
+          const difficultyProgress = progress.difficulties[key];
+          const cleared = difficultyProgress.completed
+            ? LEVEL_COUNT
+            : Math.min(LEVEL_COUNT, Math.max(0, difficultyProgress.unlockedLevel - 1));
+          const nextLevel = difficultyProgress.completed ? 1 : difficultyProgress.unlockedLevel;
+          const bestScore = Math.max(...difficultyProgress.bestScores);
+          const progressText = document.querySelector(`[data-progress-text="${key}"]`);
+          const progressFill = document.querySelector(`[data-progress-fill="${key}"]`);
+          const primaryButton = document.querySelector(`[data-continue-difficulty="${key}"]`);
+          const restartButton = document.querySelector(`[data-restart-difficulty="${key}"]`);
+
+          progressText.textContent = difficultyProgress.completed
+            ? "已全部通关"
+            : `${cleared} / ${LEVEL_COUNT}`;
+          progressFill.style.width = `${cleared * 10}%`;
+          primaryButton.textContent = difficultyProgress.completed
+            ? "再玩一次"
+            : `继续第 ${nextLevel} 关`;
+          primaryButton.title = bestScore > 0
+            ? `该难度最高单关得分：${formatScore(bestScore)}`
+            : "开始挑战";
+          restartButton.disabled = !difficultyProgress.completed && nextLevel === 1;
+        });
+
+        elements.liveStatus.textContent = "请选择游戏难度";
+      }
+
+      function renderBoard() {
+        const fragment = document.createDocumentFragment();
+        tileElements = new Map();
+        elements.boardGrid.style.setProperty("--cols", state.cols);
+        elements.boardGrid.style.setProperty("--rows", state.rows);
+        elements.boardGrid.setAttribute("aria-rowcount", String(state.rows));
+        elements.boardGrid.setAttribute("aria-colcount", String(state.cols));
+
+        for (let row = 1; row <= state.rows; row += 1) {
+          for (let col = 1; col <= state.cols; col += 1) {
+            const button = document.createElement("button");
+            const fruitIndex = state.board[row][col];
+            button.type = "button";
+            button.className = "board-tile";
+            button.setAttribute("role", "gridcell");
+            button.dataset.row = String(row);
+            button.dataset.col = String(col);
+
+            if (fruitIndex === null) {
+              markButtonEmpty(button);
+            } else {
+              const fruit = FRUITS[fruitIndex];
+              button.setAttribute("aria-label", `第 ${row} 行第 ${col} 列，${fruit.name}`);
+              button.setAttribute("aria-pressed", "false");
+              const symbol = document.createElement("span");
+              symbol.className = "fruit-symbol";
+              symbol.textContent = fruit.icon;
+              symbol.setAttribute("aria-hidden", "true");
+              button.appendChild(symbol);
+            }
+
+            tileElements.set(boardKey(row, col), button);
+            fragment.appendChild(button);
+          }
+        }
+
+        elements.boardGrid.replaceChildren(fragment);
+      }
+
+      function markButtonEmpty(button) {
+        button.classList.add("is-empty");
+        button.classList.remove("is-selected", "is-hint", "is-invalid", "is-matched");
+        button.disabled = true;
+        button.removeAttribute("aria-pressed");
+        button.setAttribute("aria-label", "空位置");
+        button.replaceChildren();
+      }
+
+      function boardKey(row, col) {
+        return `${row},${col}`;
+      }
+
+      function createEmptyBoard(rows, cols) {
+        return Array.from({ length: rows + 2 }, () => Array(cols + 2).fill(null));
+      }
+
+      function shuffleArray(items) {
+        for (let index = items.length - 1; index > 0; index -= 1) {
+          const target = Math.floor(Math.random() * (index + 1));
+          [items[index], items[target]] = [items[target], items[index]];
+        }
+        return items;
+      }
+
+      function allPlayablePositions(rows, cols) {
+        const positions = [];
+        for (let row = 1; row <= rows; row += 1) {
+          for (let col = 1; col <= cols; col += 1) {
+            positions.push({ row, col });
+          }
+        }
+        return positions;
+      }
+
+      function placeValues(values, positions, rows, cols) {
+        const board = createEmptyBoard(rows, cols);
+        positions.forEach((position, index) => {
+          board[position.row][position.col] = values[index];
+        });
+        return board;
+      }
+
+      function forcePairInValues(values) {
+        if (values.length < 2) return;
+        const targetFruit = values[0];
+        const secondIndex = values.findIndex((value, index) => index > 0 && value === targetFruit);
+        if (secondIndex > 0) {
+          [values[1], values[secondIndex]] = [values[secondIndex], values[1]];
+        }
+      }
+
+      function createGuaranteedFallback(values, rows, cols) {
+        const safeValues = values.slice();
+        shuffleArray(safeValues);
+        forcePairInValues(safeValues);
+        const positions = allPlayablePositions(rows, cols).slice(0, safeValues.length);
+        return placeValues(safeValues, positions, rows, cols);
+      }
+
+      function generateBoard(rows, cols, fruitCount) {
+        const totalTiles = rows * cols;
+        const values = Array.from({ length: totalTiles }, (_, index) => index % fruitCount);
+        const positions = allPlayablePositions(rows, cols);
+
+        for (let attempt = 0; attempt < 160; attempt += 1) {
+          shuffleArray(values);
+          const candidate = placeValues(values, positions, rows, cols);
+          if (findAvailablePair(candidate)) {
+            return candidate;
+          }
+        }
+
+        return createGuaranteedFallback(values, rows, cols);
+      }
+
+      function compressPath(path) {
+        if (path.length <= 2) return path;
+        const compressed = [path[0]];
+
+        for (let index = 1; index < path.length - 1; index += 1) {
+          const previous = path[index - 1];
+          const current = path[index];
+          const next = path[index + 1];
+          const firstDirection = `${current.row - previous.row},${current.col - previous.col}`;
+          const secondDirection = `${next.row - current.row},${next.col - current.col}`;
+          if (firstDirection !== secondDirection) {
+            compressed.push(current);
+          }
+        }
+
+        compressed.push(path[path.length - 1]);
+        return compressed;
+      }
+
+      function findConnectionPath(board, start, end) {
+        const rowCount = board.length;
+        const colCount = board[0].length;
+        const queue = [{
+          row: start.row,
+          col: start.col,
+          direction: -1,
+          turns: 0,
+          path: [{ row: start.row, col: start.col }]
+        }];
+        const visited = new Map();
+        let queueIndex = 0;
+
+        while (queueIndex < queue.length) {
+          const current = queue[queueIndex];
+          queueIndex += 1;
+
+          for (let direction = 0; direction < DIRECTIONS.length; direction += 1) {
+            const delta = DIRECTIONS[direction];
+            const nextRow = current.row + delta.row;
+            const nextCol = current.col + delta.col;
+
+            if (nextRow < 0 || nextRow >= rowCount || nextCol < 0 || nextCol >= colCount) {
+              continue;
+            }
+
+            if (nextRow === start.row && nextCol === start.col) {
+              continue;
+            }
+
+            const nextTurns = current.direction === -1
+              ? 0
+              : current.turns + (direction === current.direction ? 0 : 1);
+
+            if (nextTurns > 2) continue;
+
+            const reachesTarget = nextRow === end.row && nextCol === end.col;
+            if (!reachesTarget && board[nextRow][nextCol] !== null) {
+              continue;
+            }
+
+            const key = `${nextRow},${nextCol},${direction}`;
+            const knownTurns = visited.get(key);
+            if (knownTurns !== undefined && knownTurns <= nextTurns) {
+              continue;
+            }
+            visited.set(key, nextTurns);
+
+            const nextPath = current.path.concat({ row: nextRow, col: nextCol });
+            if (reachesTarget) {
+              return compressPath(nextPath);
+            }
+
+            queue.push({
+              row: nextRow,
+              col: nextCol,
+              direction,
+              turns: nextTurns,
+              path: nextPath
+            });
+          }
+        }
+
+        return null;
+      }
+
+      function findAvailablePair(board) {
+        const positionsByFruit = new Map();
+
+        for (let row = 1; row < board.length - 1; row += 1) {
+          for (let col = 1; col < board[0].length - 1; col += 1) {
+            const fruit = board[row][col];
+            if (fruit === null) continue;
+            if (!positionsByFruit.has(fruit)) positionsByFruit.set(fruit, []);
+            positionsByFruit.get(fruit).push({ row, col });
+          }
+        }
+
+        for (const positions of positionsByFruit.values()) {
+          for (let first = 0; first < positions.length - 1; first += 1) {
+            for (let second = first + 1; second < positions.length; second += 1) {
+              const path = findConnectionPath(board, positions[first], positions[second]);
+              if (path) {
+                return {
+                  first: positions[first],
+                  second: positions[second],
+                  path
+                };
+              }
+            }
+          }
+        }
+
+        return null;
+      }
+
+      function redistributeRemainingBoard() {
+        const values = [];
+        for (let row = 1; row <= state.rows; row += 1) {
+          for (let col = 1; col <= state.cols; col += 1) {
+            if (state.board[row][col] !== null) {
+              values.push(state.board[row][col]);
+            }
+          }
+        }
+
+        if (values.length === 0) return false;
+
+        const positions = allPlayablePositions(state.rows, state.cols);
+
+        for (let attempt = 0; attempt < 160; attempt += 1) {
+          const selectedPositions = shuffleArray(positions.slice()).slice(0, values.length);
+          const shuffledValues = shuffleArray(values.slice());
+          const candidate = placeValues(shuffledValues, selectedPositions, state.rows, state.cols);
+          if (findAvailablePair(candidate)) {
+            state.board = candidate;
+            return true;
+          }
+        }
+
+        state.board = createGuaranteedFallback(values, state.rows, state.cols);
+        return true;
+      }
+
+      function startDifficulty(difficultyKey, requestedLevel) {
+        const difficulty = DIFFICULTIES[difficultyKey];
+        if (!difficulty) return;
+        const saved = progress.difficulties[difficultyKey];
+        const defaultLevel = saved.completed ? 1 : saved.unlockedLevel;
+        const level = clampNumber(requestedLevel, 1, LEVEL_COUNT, defaultLevel);
+        beginLevel(difficultyKey, level);
+      }
+
+      function beginLevel(difficultyKey, level) {
+        const difficulty = DIFFICULTIES[difficultyKey];
+        const rows = level >= 6 ? difficulty.laterRows : difficulty.rows;
+        const seconds = difficulty.baseSeconds - (level - 1) * difficulty.stepSeconds;
+
+        state.screen = "game";
+        state.status = "ready";
+        state.difficulty = difficultyKey;
+        state.level = level;
+        state.rows = rows;
+        state.cols = difficulty.cols;
+        state.board = generateBoard(rows, difficulty.cols, difficulty.fruitCount);
+        state.remaining = rows * difficulty.cols;
+        state.score = 0;
+        state.combo = 0;
+        state.lastMatchAt = 0;
+        state.comboExpiresAt = 0;
+        state.hints = MAX_HINTS;
+        state.shuffles = MAX_SHUFFLES;
+        state.selected = null;
+        state.inputLocked = false;
+        state.remainingMs = seconds * 1000;
+        state.levelTotalMs = seconds * 1000;
+        state.deadline = 0;
+        state.levelStartScore = 0;
+
+        elements.homeScreen.hidden = true;
+        elements.gameScreen.hidden = false;
+        elements.gameDifficulty.textContent = `${difficulty.emoji} ${difficulty.name}`;
+        elements.gameLevel.textContent = `第 ${level} 关`;
+        elements.boardTitle.textContent = level >= 6
+          ? "棋盘升级了，继续找出可连接的组合"
+          : "找到相同水果，点击连接";
+        elements.liveStatus.textContent = `${difficulty.name}难度，第 ${level} 关，准备开始`;
+
+        renderBoard();
+        updateHud();
+        updateTimerDisplay();
+        hidePath();
+        showModal({
+          emoji: difficulty.emoji,
+          badge: `${difficulty.name} · 第 ${level} 关`,
+          title: level >= 6 ? "更大的甜蜜挑战" : "甜蜜开场地",
+          description: `在 ${formatTime(state.levelTotalMs)} 内清空 ${state.remaining} 个水果。路线最多转弯两次，也可以绕到棋盘外沿。`,
+          primaryLabel: "开始挑战",
+          secondaryLabel: "返回难度",
+          statsVisible: false,
+          onPrimary: beginCountdown,
+          onSecondary: renderHome
+        });
+      }
+
+      function beginCountdown() {
+        if (state.screen !== "game") return;
+        state.status = "running";
+        state.deadline = performance.now() + state.remainingMs;
+        lastTimerPaint = 0;
+        setBoardMessage("选择两个相同水果");
+        elements.liveStatus.textContent = "游戏开始";
+        updateHud();
+      }
+
+      function pauseClock() {
+        if (state.status !== "running") return;
+        state.remainingMs = Math.max(0, state.deadline - performance.now());
+        state.status = "paused";
+        state.deadline = 0;
+        updateHud();
+      }
+
+      function resumeClock() {
+        if (state.screen !== "game" || state.remainingMs <= 0) return;
+        state.status = "running";
+        state.deadline = performance.now() + state.remainingMs;
+        elements.liveStatus.textContent = "游戏继续";
+        updateHud();
+      }
+
+      function openPauseModal() {
+        if (state.status !== "running") return;
+        pauseClock();
+        clearSelection();
+        showModal({
+          emoji: "☕",
+          badge: "游戏已暂停",
+          title: "先休息一下",
+          description: "倒计时已经暂停，准备好后继续寻找相同水果。",
+          primaryLabel: "继续游戏",
+          secondaryLabel: "返回难度",
+          statsVisible: false,
+          onPrimary: () => {
+            resumeClock();
+          },
+          onSecondary: renderHome
+        });
+      }
+
+      function requestLeaveGame() {
+        if (state.screen !== "game") return;
+        if (state.status === "ready") {
+          renderHome();
+          return;
+        }
+        if (state.status === "running") pauseClock();
+        if (state.status === "paused") {
+          showModal({
+            emoji: "🍃",
+            badge: "离开本关",
+            title: "要回去选难度吗？",
+            description: "当前关卡进度不会保存，已经解锁的难度进度不会丢失。",
+            primaryLabel: "返回难度",
+            secondaryLabel: "继续游戏",
+            statsVisible: false,
+            onPrimary: renderHome,
+            onSecondary: resumeClock
+          });
+        }
+      }
+
+      function showModal(options) {
+        previousModalFocus = document.activeElement;
+        elements.modalEmoji.textContent = options.emoji || "🍓";
+        elements.modalBadge.textContent = options.badge || "甜甜连连看";
+        elements.modalTitle.textContent = options.title || "";
+        elements.modalDescription.textContent = options.description || "";
+        elements.modalPrimary.textContent = options.primaryLabel || "继续";
+        elements.modalSecondary.textContent = options.secondaryLabel || "返回难度";
+        elements.modalStats.hidden = !options.statsVisible;
+
+        if (options.statsVisible) {
+          elements.modalScore.textContent = formatScore(options.score || 0);
+          elements.modalTimeBonus.textContent = formatScore(options.timeBonus || 0);
+          elements.modalBest.textContent = formatScore(options.best || 0);
+        }
+
+        modalPrimaryHandler = options.onPrimary || null;
+        modalSecondaryHandler = options.onSecondary || null;
+        elements.modalBackdrop.classList.remove("is-hidden");
+        window.setTimeout(() => elements.modalPrimary.focus(), 30);
+      }
+
+      function closeModal() {
+        elements.modalBackdrop.classList.add("is-hidden");
+        modalPrimaryHandler = null;
+        modalSecondaryHandler = null;
+        if (previousModalFocus && typeof previousModalFocus.focus === "function") {
+          previousModalFocus.focus({ preventScroll: true });
+        }
+        previousModalFocus = null;
+      }
+
+      function runModalAction(handler) {
+        const action = handler;
+        closeModal();
+        if (action) action();
+      }
+
+      function updateHud() {
+        elements.scoreValue.textContent = formatScore(state.score);
+        elements.pairsValue.textContent = String(Math.max(0, state.remaining / 2));
+        elements.pairsLeftText.textContent = `还剩 ${Math.max(0, state.remaining / 2)} 对`;
+        elements.comboValue.textContent = String(state.combo);
+        elements.hintCount.textContent = String(state.hints);
+        elements.shuffleCount.textContent = String(state.shuffles);
+        elements.hintButton.disabled = state.status !== "running" || state.hints <= 0 || state.inputLocked;
+        elements.shuffleButton.disabled = state.status !== "running" || state.shuffles <= 0 || state.inputLocked;
+        elements.pauseButton.disabled = state.status !== "running" && state.status !== "paused";
+
+        const comboBonus = Math.min(4, Math.max(0, state.combo - 1)) * 25;
+        elements.comboBadge.textContent = comboBonus > 0
+          ? `连击 ×${state.combo} · +${comboBonus}`
+          : "连击准备中";
+        elements.comboBadge.classList.toggle(
+          "is-visible",
+          state.combo > 1 && state.status === "running"
+        );
+      }
+
+      function updateTimerDisplay() {
+        elements.timerValue.textContent = formatTime(state.remainingMs);
+        const percentage = state.levelTotalMs > 0
+          ? Math.max(0, Math.min(100, (state.remainingMs / state.levelTotalMs) * 100))
+          : 0;
+        elements.timerFill.style.width = `${percentage}%`;
+        elements.timerTrack.setAttribute("aria-valuenow", String(Math.round(percentage)));
+        elements.timerCard.classList.toggle("is-danger", state.remainingMs <= 15000 && state.remainingMs > 0);
+        elements.timerHint.textContent = state.remainingMs <= 15000
+          ? "时间不多了"
+          : state.remainingMs <= 45000
+            ? "加快节奏"
+            : "慢慢来";
+      }
+
+      function clearSelection() {
+        if (state.selected) {
+          const button = tileElements.get(boardKey(state.selected.row, state.selected.col));
+          if (button) {
+            button.classList.remove("is-selected");
+            button.setAttribute("aria-pressed", "false");
+          }
+        }
+        state.selected = null;
+      }
+
+      function selectTile(position) {
+        state.selected = position;
+        const button = tileElements.get(boardKey(position.row, position.col));
+        if (button) {
+          button.classList.add("is-selected");
+          button.setAttribute("aria-pressed", "true");
+        }
+        setBoardMessage("再选一个相同水果");
+      }
+
+      function clearHintHighlights() {
+        window.clearTimeout(hintTimer);
+        document.querySelectorAll(".board-tile.is-hint").forEach((button) => {
+          button.classList.remove("is-hint");
+        });
+      }
+
+      function handleTileClick(position) {
+        if (state.status !== "running" || state.inputLocked) return;
+        const fruit = state.board[position.row][position.col];
+        if (fruit === null) return;
+
+        clearHintHighlights();
+
+        if (!state.selected) {
+          selectTile(position);
+          return;
+        }
+
+        if (state.selected.row === position.row && state.selected.col === position.col) {
+          clearSelection();
+          setBoardMessage("选择两个相同水果");
+          return;
+        }
+
+        const selectedFruit = state.board[state.selected.row][state.selected.col];
+        if (selectedFruit !== fruit) {
+          clearSelection();
+          selectTile(position);
+          return;
+        }
+
+        const first = state.selected;
+        const path = findConnectionPath(state.board, first, position);
+        if (!path) {
+          markInvalidPair(first, position);
+          return;
+        }
+
+        processMatch(first, position, path);
+      }
+
+      function markInvalidPair(first, second) {
+        clearSelection();
+        setBoardMessage("这两个水果连不到一起");
+        elements.liveStatus.textContent = "连接失败，请换一组水果";
+        [first, second].forEach((position) => {
+          const button = tileElements.get(boardKey(position.row, position.col));
+          if (!button) return;
+          button.classList.add("is-invalid");
+          window.setTimeout(() => button.classList.remove("is-invalid"), 320);
+        });
+      }
+
+      function processMatch(first, second, path) {
+        clearSelection();
+        state.inputLocked = true;
+        updateHud();
+        setBoardMessage("连接成功！继续寻找下一组");
+
+        const firstButton = tileElements.get(boardKey(first.row, first.col));
+        const secondButton = tileElements.get(boardKey(second.row, second.col));
+        firstButton.classList.add("is-matched");
+        secondButton.classList.add("is-matched");
+        showPath(path, "match", 520);
+
+        const now = Date.now();
+        state.combo = now - state.lastMatchAt <= COMBO_WINDOW
+          ? Math.min(99, state.combo + 1)
+          : 1;
+        state.lastMatchAt = now;
+        state.comboExpiresAt = now + COMBO_WINDOW;
+        const comboBonus = Math.min(4, Math.max(0, state.combo - 1)) * 25;
+        state.score += 100 + comboBonus;
+        elements.scoreValue.classList.remove("score-bump");
+        void elements.scoreValue.offsetWidth;
+        elements.scoreValue.classList.add("score-bump");
+        updateHud();
+        elements.liveStatus.textContent = state.combo > 1
+          ? `连接成功，${state.combo} 连击，获得 ${100 + comboBonus} 分`
+          : "连接成功，获得 100 分";
+
+        window.setTimeout(() => {
+          state.board[first.row][first.col] = null;
+          state.board[second.row][second.col] = null;
+          state.remaining = Math.max(0, state.remaining - 2);
+          markButtonEmpty(firstButton);
+          markButtonEmpty(secondButton);
+          state.inputLocked = false;
+          updateHud();
+          hidePath();
+
+          if (state.remaining === 0) {
+            if (state.status === "running" || state.status === "paused") {
+              completeLevel();
+            }
+            return;
+          }
+
+          if (!findAvailablePair(state.board)) {
+            autoShuffle();
+          }
+        }, 310);
+      }
+
+      function showPath(path, kind, duration) {
+        window.clearTimeout(pathTimer);
+        const stageRect = elements.boardStage.getBoundingClientRect();
+        const gridRect = elements.boardGrid.getBoundingClientRect();
+        const cellWidth = gridRect.width / state.cols;
+        const cellHeight = gridRect.height / state.rows;
+        const gridLeft = gridRect.left - stageRect.left;
+        const gridTop = gridRect.top - stageRect.top;
+        const edgeInset = Math.max(5, Math.min(cellWidth, cellHeight) * 0.15);
+
+        const points = path.map((point) => {
+          let x;
+          let y;
+
+          if (point.col === 0) {
+            x = edgeInset;
+          } else if (point.col === state.cols + 1) {
+            x = stageRect.width - edgeInset;
+          } else {
+            x = gridLeft + (point.col - 0.5) * cellWidth;
+          }
+
+          if (point.row === 0) {
+            y = edgeInset;
+          } else if (point.row === state.rows + 1) {
+            y = stageRect.height - edgeInset;
+          } else {
+            y = gridTop + (point.row - 0.5) * cellHeight;
+          }
+
+          return `${x},${y}`;
+        }).join(" ");
+
+        elements.pathLayer.setAttribute("viewBox", `0 0 ${stageRect.width} ${stageRect.height}`);
+        elements.pathGlow.setAttribute("points", points);
+        elements.pathLine.setAttribute("points", points);
+        elements.pathLayer.classList.toggle("is-hint", kind === "hint");
+        elements.pathLayer.classList.add("is-visible");
+        pathTimer = window.setTimeout(hidePath, duration);
+      }
+
+      function hidePath() {
+        window.clearTimeout(pathTimer);
+        elements.pathLayer.classList.remove("is-visible", "is-hint");
+        elements.pathLayer.setAttribute("viewBox", "0 0 100 100");
+        elements.pathGlow.setAttribute("points", "");
+        elements.pathLine.setAttribute("points", "");
+      }
+
+      function useHint() {
+        if (state.status !== "running" || state.hints <= 0 || state.inputLocked) return;
+        const pair = findAvailablePair(state.board);
+        if (!pair) {
+          autoShuffle();
+          showToast("没有可连接组合，已自动重排");
+          return;
+        }
+
+        clearSelection();
+        clearHintHighlights();
+        state.hints -= 1;
+        state.score = Math.max(0, state.score - 20);
+        state.combo = 0;
+        updateHud();
+
+        [pair.first, pair.second].forEach((position) => {
+          const button = tileElements.get(boardKey(position.row, position.col));
+          if (button) button.classList.add("is-hint");
+        });
+        showPath(pair.path, "hint", 1400);
+        hintTimer = window.setTimeout(clearHintHighlights, 1500);
+        setBoardMessage("已高亮一组可连接水果，扣除 20 分");
+        elements.liveStatus.textContent = "已显示一组可连接提示";
+      }
+
+      function useShuffle() {
+        if (state.status !== "running" || state.shuffles <= 0 || state.inputLocked) return;
+        if (!redistributeRemainingBoard()) return;
+        clearSelection();
+        clearHintHighlights();
+        hidePath();
+        state.shuffles -= 1;
+        state.score = Math.max(0, state.score - 30);
+        state.combo = 0;
+        renderBoard();
+        updateHud();
+        setBoardMessage("水果已重新排列，扣除 30 分");
+        showToast("棋盘已重新排列");
+        elements.liveStatus.textContent = "棋盘已重新排列";
+      }
+
+      function autoShuffle() {
+        if (state.remaining <= 0) return;
+        if (!redistributeRemainingBoard()) return;
+        clearSelection();
+        clearHintHighlights();
+        hidePath();
+        renderBoard();
+        updateHud();
+        setBoardMessage("棋盘暂无解，已免费自动重排");
+        showToast("没有可连接组合，已自动重排");
+      }
+
+      function completeLevel() {
+        const timeBonus = Math.max(0, Math.ceil(state.remainingMs / 1000) * 10);
+        state.score += timeBonus;
+        state.combo = 0;
+        state.status = state.level === LEVEL_COUNT ? "victory" : "levelComplete";
+        state.remainingMs = Math.max(0, state.remainingMs);
+        updateHud();
+        updateTimerDisplay();
+
+        const saved = progress.difficulties[state.difficulty];
+        const levelIndex = state.level - 1;
+        const previousBest = saved.bestScores[levelIndex];
+        const isNewBest = state.score > previousBest;
+        if (isNewBest) {
+          saved.bestScores[levelIndex] = state.score;
+        }
+
+        if (state.level === LEVEL_COUNT) {
+          saved.completed = true;
+        } else {
+          saved.unlockedLevel = Math.max(saved.unlockedLevel, state.level + 1);
+        }
+        saveProgress();
+
+        const difficulty = DIFFICULTIES[state.difficulty];
+        const best = Math.max(previousBest, state.score);
+        const finalLevel = state.level === LEVEL_COUNT;
+        elements.liveStatus.textContent = finalLevel
+          ? `${difficulty.name}难度全部通关`
+          : `第 ${state.level} 关完成，已解锁第 ${state.level + 1} 关`;
+
+        showModal({
+          emoji: finalLevel ? "🏆" : "✨",
+          badge: finalLevel ? "全部通关" : `第 ${state.level} 关完成`,
+          title: finalLevel ? "甜蜜大满贯！" : isNewBest ? "新纪录！" : "清空棋盘！",
+          description: finalLevel
+            ? `你完成了${difficulty.name}难度的全部 10 个关卡，棋盘已经被你彻底清空。`
+            : "时间奖励已经计入本关得分，下一关正在等你。",
+          primaryLabel: finalLevel ? "再玩一次" : "下一关",
+          secondaryLabel: "返回难度",
+          statsVisible: true,
+          score: state.score,
+          timeBonus,
+          best,
+          onPrimary: () => {
+            beginLevel(state.difficulty, finalLevel ? 1 : state.level + 1);
+          },
+          onSecondary: renderHome
+        });
+      }
+
+      function failLevel() {
+        if (state.status !== "running") return;
+        state.remainingMs = 0;
+        state.status = "failed";
+        state.deadline = 0;
+        clearSelection();
+        hidePath();
+        updateHud();
+        updateTimerDisplay();
+        elements.liveStatus.textContent = "时间到，本关挑战失败";
+
+        showModal({
+          emoji: "⏰",
+          badge: "时间到",
+          title: "差一点点！",
+          description: `还剩 ${Math.max(0, state.remaining / 2)} 对水果没有消除。调整节奏后再试一次吧。`,
+          primaryLabel: "重试本关",
+          secondaryLabel: "返回难度",
+          statsVisible: false,
+          onPrimary: () => {
+            beginLevel(state.difficulty, state.level);
+          },
+          onSecondary: renderHome
+        });
+      }
+
+      function gameFrame(timestamp) {
+        if (state.status === "running") {
+          state.remainingMs = Math.max(0, state.deadline - timestamp);
+          if (timestamp - lastTimerPaint >= 100) {
+            updateTimerDisplay();
+            lastTimerPaint = timestamp;
+          }
+
+          if (Date.now() > state.comboExpiresAt && state.combo > 0) {
+            state.combo = 0;
+            updateHud();
+          }
+
+          if (state.remainingMs <= 0) {
+            failLevel();
+          }
+        }
+
+        requestAnimationFrame(gameFrame);
+      }
+
+      elements.difficultyGrid.addEventListener("click", (event) => {
+        const continueButton = event.target.closest("[data-continue-difficulty]");
+        if (continueButton) {
+          const key = continueButton.dataset.continueDifficulty;
+          const saved = progress.difficulties[key];
+          startDifficulty(key, saved.completed ? 1 : saved.unlockedLevel);
+          return;
+        }
+
+        const restartButton = event.target.closest("[data-restart-difficulty]");
+        if (restartButton && !restartButton.disabled) {
+          startDifficulty(restartButton.dataset.restartDifficulty, 1);
+        }
+      });
+
+      elements.boardGrid.addEventListener("click", (event) => {
+        const tile = event.target.closest(".board-tile");
+        if (!tile || tile.disabled) return;
+        handleTileClick({
+          row: Number(tile.dataset.row),
+          col: Number(tile.dataset.col)
+        });
+      });
+
+      elements.hintButton.addEventListener("click", useHint);
+      elements.shuffleButton.addEventListener("click", useShuffle);
+      elements.pauseButton.addEventListener("click", openPauseModal);
+      elements.backButton.addEventListener("click", requestLeaveGame);
+      elements.brandButton.addEventListener("click", requestLeaveGame);
+
+      elements.modalPrimary.addEventListener("click", () => {
+        runModalAction(modalPrimaryHandler);
+      });
+
+      elements.modalSecondary.addEventListener("click", () => {
+        runModalAction(modalSecondaryHandler);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (!elements.modalBackdrop.classList.contains("is-hidden")) {
+          if (event.key === "Escape" && state.status === "paused" && modalSecondaryHandler) {
+            event.preventDefault();
+            runModalAction(modalSecondaryHandler);
+          }
+          return;
+        }
+
+        if ((event.key === "p" || event.key === "P") && state.status === "running") {
+          event.preventDefault();
+          openPauseModal();
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && state.status === "running") {
+          openPauseModal();
+        }
+      });
+
+      window.addEventListener("resize", hidePath);
+
+      function countPathTurns(path) {
+        let turns = 0;
+        for (let index = 1; index < path.length - 1; index += 1) {
+          const before = {
+            row: path[index].row - path[index - 1].row,
+            col: path[index].col - path[index - 1].col
+          };
+          const after = {
+            row: path[index + 1].row - path[index].row,
+            col: path[index + 1].col - path[index].col
+          };
+          if (before.row !== after.row || before.col !== after.col) turns += 1;
+        }
+        return turns;
+      }
+
+      function runSelfTests() {
+        const failures = [];
+        const assert = (name, condition) => {
+          if (!condition) failures.push(name);
+        };
+
+        const directBoard = createEmptyBoard(4, 4);
+        directBoard[2][1] = 0;
+        directBoard[2][3] = 0;
+        const directPath = findConnectionPath(directBoard, { row: 2, col: 1 }, { row: 2, col: 3 });
+        assert("direct connection", directPath && countPathTurns(directPath) === 0);
+
+        const turnBoard = createEmptyBoard(5, 5);
+        turnBoard[1][1] = 0;
+        turnBoard[3][3] = 0;
+        const turnPath = findConnectionPath(turnBoard, { row: 1, col: 1 }, { row: 3, col: 3 });
+        assert("one turn connection", turnPath && countPathTurns(turnPath) === 1);
+
+        const borderBoard = createEmptyBoard(6, 6);
+        borderBoard[2][2] = 0;
+        borderBoard[2][4] = 0;
+        borderBoard[2][3] = 1;
+        const borderPath = findConnectionPath(borderBoard, { row: 2, col: 2 }, { row: 2, col: 4 });
+        assert("border connection", borderPath && countPathTurns(borderPath) <= 2);
+
+        const blockedBoard = createEmptyBoard(6, 6);
+        blockedBoard[2][2] = 0;
+        blockedBoard[2][4] = 0;
+        blockedBoard[1][2] = 1;
+        blockedBoard[3][2] = 1;
+        blockedBoard[2][1] = 1;
+        blockedBoard[2][3] = 1;
+        assert(
+          "enclosed endpoints rejected",
+          findConnectionPath(blockedBoard, { row: 2, col: 2 }, { row: 2, col: 4 }) === null
+        );
+
+        Object.entries(DIFFICULTIES).forEach(([key, difficulty]) => {
+          for (let level = 1; level <= LEVEL_COUNT; level += 1) {
+            const rows = level >= 6 ? difficulty.laterRows : difficulty.rows;
+            for (let sample = 0; sample < 4; sample += 1) {
+              const board = generateBoard(rows, difficulty.cols, difficulty.fruitCount);
+              assert(
+                `${key} level ${level} generated pair`,
+                Boolean(findAvailablePair(board))
+              );
+            }
+          }
+        });
+
+        const result = failures.length ? `failed:${failures.join("|")}` : "passed";
+        document.documentElement.dataset.selfTest = result;
+        console.info(`Match Game self-test ${result}`);
+      }
+
+      renderHome();
+      updateHud();
+      requestAnimationFrame(gameFrame);
+
+      if (new URLSearchParams(window.location.search).has("selftest")) {
+        runSelfTests();
+      }
+    })();
+  </script>
+</body>
+</html>
